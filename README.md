@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node-%3E%3D22.6-brightgreen.svg)](https://nodejs.org)
 
-Four tested, runnable demos of production-minded AI agent work: scheduled agents with approval guardrails, retrieval-augmented support with human escalation, LLM evaluation with judge calibration, and Web3 contract-event alerting. Every number below comes from tests and evals in this repo — run them yourself.
+Five tested, runnable demos of production-minded AI agent work: scheduled agents with approval guardrails, retrieval-augmented support with human escalation, LLM evaluation with judge calibration, Web3 contract-event alerting, and meeting-to-tasks extraction. Every number below comes from tests and evals in this repo — run them yourself.
 
 All projects: TypeScript, zero runtime dependencies, MIT licensed, run fully offline (no API keys needed).
 
@@ -30,6 +30,11 @@ EVM contract-event alert agent: polls `eth_getLogs`, decodes ERC-20 Transfer/App
 - **What this proves:** I build Web3 monitoring that survives restarts and reorgs — exact BigInt money math, malformed logs isolated, and no alert ever sent twice or lost to a dead webhook.
 - **Verified:** 18/18 unit tests. On a 16-scenario labelled eval: alert precision 100% (14/14), recall 100% (14/14), duplicate alerts 0, missed events 0. (Scenarios are self-labelled against a mock chain — see the project README for limitations and the production path.)
 
+### 5. [meeting-to-tasks-agent](./meeting-to-tasks-agent)
+Turns meeting transcripts into decisions and action items (task, owner, due date), each cited to the exact transcript lines it came from. Citations are validated, ambiguous owners go to a review queue instead of being guessed, and nothing is written to task sinks until approved — with idempotency keys so re-runs never duplicate tasks.
+- **What this proves:** I build extraction agents that show their sources, ask instead of guessing, and can't create duplicate work on a re-run.
+- **Verified:** 18/18 unit tests. On a 6-transcript labelled eval: action precision/recall 100% (18/18), decision precision/recall 100% (5/5), owner accuracy 100%, due-date accuracy 100%, citation validity 100% (27/27), duplicate writes 0. (Transcripts are self-labelled — see the project README for limitations and the production path.)
+
 ## Quickstart
 
 Requires **Node.js >= 22.6** (22 LTS or 24 recommended) — the projects run TypeScript directly via Node's native type stripping, so there is no build step and no install needed to run tests, demos, or evals.
@@ -48,7 +53,7 @@ Every project follows the same pattern:
 cd <project>
 npm test            # unit tests
 npm run demo        # demo (rag-support-agent's is interactive; type 'quit' to exit)
-npm run eval        # labelled evaluation (agent-watcher-demo, rag-support-agent, web3-alert-agent)
+npm run eval        # labelled evaluation (agent-watcher-demo, rag-support-agent, web3-alert-agent, meeting-to-tasks-agent)
 npm install         # dev-only: installs TypeScript for the typecheck below
 npm run typecheck   # strict TypeScript check
 ```
