@@ -10,8 +10,9 @@ number below comes from a run you can reproduce offline.
 ## Quick start
 
 ```sh
-npm test        # 10 unit tests (graders, kappa math, diff logic, reports)
+npm test        # 11 unit tests (graders, kappa math, diff logic, reports)
 npm run demo    # calibration + v1/v2 regression diff; writes reports/
+npm run typecheck # strict tsc check (needs `npm install` first, dev-only)
 ```
 
 Requires Node ≥ 22.6 (runs TypeScript directly). No network, no API keys.
@@ -116,5 +117,5 @@ dependencies): labelled-case runner with exact, key-fact, schema,
 citation and judge graders, judge calibration against human labels
 (80% agreement, Cohen's κ 0.583 on the demo set), and regression
 diffing that caught 7 seeded regressions across billing/refund cases
-while crediting 2 real improvements. 10/10 unit tests; every number
+while crediting 2 real improvements. 11/11 unit tests; every number
 reproducible with `npm run demo`.

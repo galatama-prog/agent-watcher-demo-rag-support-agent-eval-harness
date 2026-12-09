@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { DEFAULT_PROFILE, scoreListing } from "../src/gates.ts";
-import { diffListings } from "../src/state.ts";
+import { runWatcher } from "../src/harness.ts";
+import type { ModelAdapter } from "../src/model.ts";
+import { diffListings, loadState, saveState } from "../src/state.ts";
 import { withRetry, withTimeout } from "../src/tools.ts";
 import type { Listing } from "../src/types.ts";
 import { validateModelStep } from "../src/validate.ts";
@@ -70,4 +75,51 @@ test("withRetry recovers from a transient failure", async () => {
   }, 2, "flaky");
   assert.equal(r.value, "ok");
   assert.equal(r.retriesUsed, 1);
+});
+
+test("loadState treats a missing file as a first run but corrupt state throws", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "watcher-state-"));
+  const missing = join(dir, "nope.json");
+  assert.deepEqual(await loadState(missing), { lastRunDate: null, seen: {} });
+
+  const corrupt = join(dir, "state.json");
+  await writeFile(corrupt, "{not json", "utf8");
+  await assert.rejects(loadState(corrupt));
+
+  await writeFile(corrupt, JSON.stringify({ seen: null }), "utf8");
+  await assert.rejects(loadState(corrupt), /corrupt watcher state/);
+});
+
+test("saveState round-trips through loadState", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "watcher-state-"));
+  const path = join(dir, "state.json");
+  await saveState(path, { lastRunDate: "2026-12-07", seen: { x1: base } });
+  const loaded = await loadState(path);
+  assert.equal(loaded.lastRunDate, "2026-12-07");
+  assert.equal(loaded.seen.x1.id, "x1");
+  // No temp file left behind after the atomic rename.
+  await assert.rejects(readFile(`${path}.tmp-${process.pid}`, "utf8"));
+});
+
+test("out-of-order emit_digest is repaired and never wipes saved state", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "watcher-order-"));
+  const feedPath = join(dir, "feed.json");
+  const statePath = join(dir, "state.json");
+  await writeFile(feedPath, JSON.stringify({ listings: [base] }), "utf8");
+  await saveState(statePath, { lastRunDate: "2026-12-06", seen: { x1: base } });
+
+  // A confused model: emit_digest first, then the correct sequence.
+  const steps: unknown[] = [
+    { action: "tool_call", tool: "emit_digest", args: {} },
+    { action: "tool_call", tool: "fetch_listings", args: {} },
+    { action: "tool_call", tool: "score_all", args: {} },
+    { action: "tool_call", tool: "emit_digest", args: {} },
+    { action: "final", summary: "done" },
+  ];
+  const model: ModelAdapter = { complete: async () => steps.shift() };
+  const result = await runWatcher(model, { feedPath, statePath, runDate: "2026-12-07" });
+  assert.equal(result.repairsUsed, 1);
+  assert.equal(result.digest, null); // listing unchanged -> silent, not "all removed"
+  const state = await loadState(statePath);
+  assert.equal(state.seen.x1.id, "x1");
 });

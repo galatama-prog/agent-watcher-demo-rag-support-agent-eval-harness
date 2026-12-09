@@ -42,17 +42,33 @@ export function composeExtractiveAnswer(
   }
   const weight = (t: string) => 1 / (1 + (chunkFreq.get(t) ?? 0));
 
+  // Anchor terms: query terms matched by strongly-retrieved chunks
+  // (score >= 70% of the top chunk). A sentence must contain at least
+  // one anchor term. Without this, rarity weighting lets a weak chunk
+  // leak an off-topic sentence that shares only a rare stem with the
+  // question (e.g. "Revoked keys stop working immediately" answering
+  // "How do refunds work?" via the stem "work").
+  const maxChunkScore = Math.max(...context.map((c) => c.score), 0);
+  const strongTerms = new Set<string>();
+  for (const sc of context) {
+    if (sc.score < maxChunkScore * 0.7) continue;
+    for (const t of qTerms) if (sc.chunk.terms.includes(t)) strongTerms.add(t);
+  }
+  const anchorTerms = strongTerms.size > 0 ? strongTerms : qTerms;
+
   const candidates: { sentence: string; chunkId: string; score: number }[] = [];
   context.forEach((sc, rank) => {
+    const chunkRatio = maxChunkScore > 0 ? sc.score / maxChunkScore : 1;
     for (const sentence of sentencesOf(sc.chunk.text)) {
       const sTerms = new Set(uniqueTerms(sentence));
+      if (![...anchorTerms].some((t) => sTerms.has(t))) continue;
       let score = 0;
       for (const t of qTerms) if (sTerms.has(t)) score += weight(t);
       if (score === 0) continue;
       candidates.push({
         sentence,
         chunkId: sc.chunk.id,
-        score: score + (context.length - rank) * 0.01,
+        score: score * chunkRatio + (context.length - rank) * 0.01,
       });
     }
   });
@@ -60,6 +76,9 @@ export function composeExtractiveAnswer(
   const picked: typeof candidates = [];
   const seen = new Set<string>();
   // Diversity first: best sentence from each of the top-2 chunks, then fill.
+  // Relevance is enforced by the anchor-term filter above, not a score
+  // floor: a floor relative to the best sentence would cut fact-carrying
+  // sentences that match fewer query terms than the top sentence.
   const topChunkIds = context.slice(0, 2).map((c) => c.chunk.id);
   for (const chunkId of topChunkIds) {
     const best = candidates.find((c) => c.chunkId === chunkId);

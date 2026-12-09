@@ -41,6 +41,9 @@ export async function fetchListings(feedPath: string, fault?: { failuresLeft: nu
     throw new Error("feed request failed (injected fault)");
   }
   const text = await readFile(feedPath, "utf8");
-  const parsed = JSON.parse(text) as { listings: Listing[] };
-  return parsed.listings;
+  const parsed = JSON.parse(text) as { listings?: unknown };
+  if (!Array.isArray(parsed.listings)) {
+    throw new Error(`malformed feed at ${feedPath}: expected { "listings": [...] }`);
+  }
+  return parsed.listings as Listing[];
 }

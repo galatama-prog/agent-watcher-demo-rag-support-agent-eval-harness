@@ -84,6 +84,22 @@ test("runner grades cases and summarises per grader", () => {
   assert.equal(run.graderSummary["citation"].total, 1);
 });
 
+test("runner survives a crashing grader and records it as a failed grade", () => {
+  const crashing = {
+    name: "crashing",
+    appliesTo: () => true,
+    grade: () => {
+      throw new Error("boom");
+    },
+  };
+  const run = runEval("toy", () => ({ answer: "Within 30 days to your original payment method.", citations: ["refunds"] }), [qaCase], [keyFactGrader, crashing]);
+  assert.equal(run.cases.length, 1);
+  assert.equal(run.cases[0].pass, false);
+  const crashed = run.cases[0].graders.find((g) => g.grader === "crashing");
+  assert.ok(crashed && !crashed.pass && crashed.detail.includes("boom"));
+  assert.equal(run.graderSummary["key-fact"].passed, 1); // other graders still ran
+});
+
 test("diff classifies regressions and improvements with flipped graders", () => {
   const graders = [keyFactGrader, citationGrader(new Set(["refunds"]))];
   const base = runEval("base", () => ({ answer: "Within 30 days to your original payment method.", citations: ["refunds"] }), [qaCase], graders);

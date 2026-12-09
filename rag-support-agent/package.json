@@ -1,1 +1,20 @@
-{"description":"RAG support agent demo: cited answers from a help-center corpus, confidence-gated escalation to humans, offline evals. TypeScript, zero runtime dependencies.","engines":{"node":">=22.6"},"license":"MIT","name":"rag-support-agent","scripts":{"demo":"node src/cli.ts","eval":"node eval/run.ts","test":"node --test test/*.test.ts"},"type":"module","version":"1.0.0"}
+{
+  "description": "RAG support agent demo: cited answers from a help-center corpus, confidence-gated escalation to humans, offline evals. TypeScript, zero runtime dependencies.",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "license": "MIT",
+  "name": "rag-support-agent",
+  "scripts": {
+    "demo": "node src/cli.ts",
+    "eval": "node eval/run.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

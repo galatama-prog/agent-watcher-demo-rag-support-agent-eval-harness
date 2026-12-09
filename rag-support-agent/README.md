@@ -55,8 +55,9 @@ no `npm install` needed).
 ```bash
 npm run demo                                  # interactive Q&A
 node src/cli.ts "How long do refunds take?"   # one-shot question
-npm test                                      # 10 unit tests
+npm test                                      # 11 unit tests
 npm run eval                                  # labelled eval suite
+npm run typecheck                             # strict tsc check (needs `npm install` first, dev-only)
 ```
 
 ## Measured results (actual run, 2026-12-09)
@@ -73,7 +74,7 @@ key facts, 8 out-of-scope that must escalate), in `eval/qa.json`.
 | Citation correctness (cites expected doc) | 24/24 = 100% |
 | Escalation recall on out-of-scope | 8/8 = 100% |
 | Escalation precision | 8/8 = 100% |
-| Unit tests | 10/10 pass |
+| Unit tests | 11/11 pass |
 
 **Read these numbers honestly:** this is a closed demo world — 15 short
 articles and 32 questions written against them. Perfect scores here mean
@@ -119,7 +120,7 @@ sources and escalates to a human whenever evidence is weak — no guessing.
 BM25 retrieval implemented from scratch with a pluggable embedding
 interface, a fail-closed confidence gate (score, coverage, unknown-term
 and foreign-entity checks), citation validation, and a full audit log.
-Verified with 10/10 unit tests and a 32-question labelled eval (100%
+Verified with 11/11 unit tests and a 32-question labelled eval (100%
 retrieval hit@3, key-fact accuracy, and escalation recall on the demo
 corpus), with limits and the production fix path documented. TypeScript,
 zero dependencies, MIT licensed.

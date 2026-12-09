@@ -136,3 +136,17 @@ test("embedding retriever works offline with the hashing embedder", () => {
   assert.equal(results.length, 1);
   assert.equal(results[0].chunk.docSlug, "refunds");
 });
+
+test("extractive answer excludes weakly-related chunks (relevance floor)", () => {
+  const keysDoc: SourceDoc = {
+    slug: "api-keys",
+    title: "API Keys",
+    text: "# API Keys\n\nRevoked keys stop working immediately.",
+  };
+  const chunks = [...chunkDoc(doc), ...chunkDoc(keysDoc)];
+  const retriever = new EmbeddingRetriever(chunks, new HashingEmbedder(64));
+  const context = retriever.search("How do refunds work?", 4);
+  const answer = composeExtractiveAnswer("How do refunds work?", context);
+  assert.ok(answer.includes("[refunds#"), `expected a refunds citation, got: ${answer}`);
+  assert.ok(!answer.includes("api-keys"), `off-topic chunk leaked into answer: ${answer}`);
+});

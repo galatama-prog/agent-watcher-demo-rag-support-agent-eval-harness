@@ -1,1 +1,19 @@
-{"description":"LLM evaluation harness: labelled-case runner, pluggable graders (exact, key-fact, schema, citation, LLM-judge), judge calibration with Cohen's kappa, and two-variant regression diffing. TypeScript, zero runtime dependencies, runs fully offline.","engines":{"node":">=22.6"},"license":"MIT","name":"eval-harness","scripts":{"demo":"node src/demo.ts","test":"node --test test/*.test.ts"},"type":"module","version":"1.0.0"}
+{
+  "description": "LLM evaluation harness: labelled-case runner, pluggable graders (exact, key-fact, schema, citation, LLM-judge), judge calibration with Cohen's kappa, and two-variant regression diffing. TypeScript, zero runtime dependencies, runs fully offline.",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "license": "MIT",
+  "name": "eval-harness",
+  "scripts": {
+    "demo": "node src/demo.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

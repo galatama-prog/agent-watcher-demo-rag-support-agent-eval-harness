@@ -10,9 +10,10 @@ Zero dependencies. TypeScript (erasable syntax) on Node ≥ 22.6 — no build st
 ## Run it
 
 ```bash
-npm test          # 7 unit tests
+npm test          # 10 unit tests
 npm run eval      # 6 eval cases (failure injection)
 npm run demo      # day 1: scan data/feed-day1.json
+npm run typecheck # strict tsc check (needs `npm install` first, dev-only)
 node src/main.ts data/feed-day2.json data/state.json 2026-12-08   # day 2: diff
 node src/main.ts data/feed-day2.json data/state.json 2026-12-08   # rerun: silent
 ```

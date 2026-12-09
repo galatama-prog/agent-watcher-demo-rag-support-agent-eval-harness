@@ -14,7 +14,20 @@ export function runEval(systemName: string, system: SystemUnderTest, cases: Eval
     } catch (err) {
       output = { error: err instanceof Error ? err.message : String(err) };
     }
-    const results = graders.filter((g) => g.appliesTo(evalCase)).map((g) => g.grade(evalCase, output));
+    const results = graders.filter((g) => g.appliesTo(evalCase)).map((g) => {
+      // A crashing grader must fail its case loudly in the report, not
+      // abort the whole run and lose every other case's results.
+      try {
+        return g.grade(evalCase, output);
+      } catch (err) {
+        return {
+          grader: g.name,
+          pass: false,
+          score: 0,
+          detail: `grader threw: ${err instanceof Error ? err.message : String(err)}`,
+        };
+      }
+    });
     const pass = results.length > 0 && results.every((r) => r.pass);
     const score = results.length === 0 ? 0 : results.reduce((s, r) => s + r.score, 0) / results.length;
     return { caseId: evalCase.id, task: evalCase.task, tags: evalCase.tags, output, graders: results, pass, score };

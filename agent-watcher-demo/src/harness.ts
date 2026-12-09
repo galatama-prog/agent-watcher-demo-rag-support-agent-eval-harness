@@ -41,6 +41,8 @@ export async function runWatcher(model: ModelAdapter, opts: HarnessOptions): Pro
   let accepted: Listing[] = [];
   let rejected: GateResult[] = [];
   let digest: Digest | null = null;
+  let hasFetched = false;
+  let hasScored = false;
 
   const remember = (line: string) => {
     history.push(line);
@@ -83,6 +85,24 @@ export async function runWatcher(model: ModelAdapter, opts: HarnessOptions): Pro
     trace.push(`step ${step}: tool:${action.tool}`);
     remember(`tool:${action.tool}`);
 
+    // Tool-ordering guard: scoring needs a fetch first, and emitting a
+    // digest needs a score first. Without this, a model calling
+    // emit_digest first would diff against an empty accepted set,
+    // report every known listing as REMOVED, and wipe saved state.
+    const orderError =
+      action.tool === "score_all" && !hasFetched
+        ? "score_all called before fetch_listings"
+        : action.tool === "emit_digest" && !hasScored
+          ? "emit_digest called before score_all"
+          : null;
+    if (orderError) {
+      repairsUsed += 1;
+      repairNote = `Tool order error: ${orderError}. Fetch listings, then score them, then emit the digest.`;
+      trace.push(`step ${step}: tool order error (${orderError}), repair ${repairsUsed}/${maxRepairs}`);
+      if (repairsUsed > maxRepairs) throw new Error("model repair budget exhausted");
+      continue;
+    }
+
     if (action.tool === "fetch_listings") {
       const result = await withRetry(
         () => withTimeout(fetchListings(opts.feedPath, opts.toolFault), opts.toolTimeoutMs ?? 2_000, "fetch_listings"),
@@ -90,12 +110,14 @@ export async function runWatcher(model: ModelAdapter, opts: HarnessOptions): Pro
         "fetch_listings",
       );
       listings = result.value;
+      hasFetched = true;
       toolRetriesUsed += result.retriesUsed;
       remember(`fetched ${listings.length} listings`);
     } else if (action.tool === "score_all") {
       const scored = listings.map((l) => ({ listing: l, gate: scoreListing(l, profile, opts.runDate) }));
       accepted = scored.filter((s) => s.gate.pass).map((s) => s.listing);
       rejected = scored.filter((s) => !s.gate.pass).map((s) => s.gate);
+      hasScored = true;
       remember(`scored: ${accepted.length} accepted, ${rejected.length} rejected`);
     } else if (action.tool === "emit_digest") {
       const state = await loadState(opts.statePath);

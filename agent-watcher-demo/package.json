@@ -1,1 +1,19 @@
-{"description":"Agent harness demo: scheduled watcher that scans listings, scores them against strict gates, and emits a change-only digest. Tool-calling loop, structured-output validation with repair retries, timeouts, and an eval suite for non-deterministic behaviour.","engines":{"node":">=22.6"},"name":"agent-watcher-demo","scripts":{"demo":"node src/main.ts","eval":"node src/eval.ts","test":"node --test test/*.test.ts"},"type":"module","version":"1.0.0"}
+{
+  "description": "Agent harness demo: scheduled watcher that scans listings, scores them against strict gates, and emits a change-only digest. Tool-calling loop, structured-output validation with repair retries, timeouts, and an eval suite for non-deterministic behaviour.",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "name": "agent-watcher-demo",
+  "scripts": {
+    "demo": "node src/main.ts",
+    "eval": "node src/eval.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+reports/
+logs/
+state/
+*.log
+*.jsonl
+.DS_Store
