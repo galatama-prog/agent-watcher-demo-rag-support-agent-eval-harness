@@ -17,6 +17,7 @@ jobs:
           - rag-support-agent
           - eval-harness
           - web3-alert-agent
+          - meeting-to-tasks-agent
         node: [22, 24]
     defaults:
       run:
