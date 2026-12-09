@@ -1,0 +1,20 @@
+{
+  "description": "EVM contract-event alert agent: JSON-RPC eth_getLogs polling, ERC-20 log decoding, BigInt rules engine, checkpointed dedupe with reorg re-scan, console/JSONL/webhook sinks with digest batching. TypeScript, zero runtime dependencies, runs fully offline against a scripted mock RPC.",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "license": "MIT",
+  "name": "web3-alert-agent",
+  "scripts": {
+    "demo": "node src/demo.ts",
+    "eval": "node eval/run.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
